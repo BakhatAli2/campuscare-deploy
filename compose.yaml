@@ -14,7 +14,7 @@ services:
       timeout: 3s
       retries: 15
   app:
-    image: bakhatali/campuscare:5      # <-- yeh line version control karti hai
+    image: bakhatali/campuscare:3      # <-- yeh line version control karti hai
     depends_on:
       postgres:
         condition: service_healthy
