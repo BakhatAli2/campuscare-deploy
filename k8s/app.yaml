@@ -1,0 +1,28 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: campuscare-app, namespace: campuscare }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: campuscare-app } }
+  template:
+    metadata: { labels: { app: campuscare-app } }
+    spec:
+      containers:
+        - name: app
+          image: bakhatali/campuscare:3      # <-- version yahan badlo
+          ports: [{ containerPort: 8080 }]
+          env:
+            - { name: ASPNETCORE_ENVIRONMENT, value: Development }
+            - name: POSTGRES_PASSWORD
+              valueFrom: { secretKeyRef: { name: campuscare-secrets, key: POSTGRES_PASSWORD } }
+            - name: Jwt__Key
+              valueFrom: { secretKeyRef: { name: campuscare-secrets, key: JWT_KEY } }
+            - name: ConnectionStrings__Campus
+              value: "Host=postgres;Database=campuscare;Username=campuscare;Password=$(POSTGRES_PASSWORD)"
+---
+apiVersion: v1
+kind: Service
+metadata: { name: campuscare-app, namespace: campuscare }
+spec:
+  selector: { app: campuscare-app }
+  ports: [{ port: 80, targetPort: 8080 }]
